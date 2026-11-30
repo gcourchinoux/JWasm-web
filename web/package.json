@@ -1,0 +1,19 @@
+{
+  "name": "jwasm-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "node build-wasm.mjs",
+    "dev": "npm run build:wasm && vite --host localhost",
+    "build": "npm run build:wasm && vite build",
+    "preview": "vite preview",
+    "test": "node --test compiler.test.mjs floppy.test.mjs"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.58.0",
+    "v86": "0.5.494"
+  },
+  "devDependencies": {
+    "vite": "^6.3.6"
+  }
+}

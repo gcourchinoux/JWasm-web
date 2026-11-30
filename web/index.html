@@ -1,0 +1,222 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MASM editor and JWasm WebAssembly assembler.">
+  <title>Gaspard ASM Studio</title>
+</head>
+<body>
+  <header class="top">
+    <nav class="menubar" aria-label="Application commands">
+      <details>
+        <summary>File</summary>
+        <div class="menu">
+          <button type="button" id="new-file">New file</button>
+          <button type="button" id="download-source">Download source</button>
+        </div>
+      </details>
+      <details>
+        <summary>Edit</summary>
+        <div class="menu">
+          <button type="button" data-command="undo">Undo <kbd>Ctrl+Z</kbd></button>
+          <button type="button" data-command="redo">Redo <kbd>Ctrl+Y</kbd></button>
+          <button type="button" data-command="actions.find">Find <kbd>Ctrl+F</kbd></button>
+          <button type="button" data-command="editor.action.startFindReplaceAction">Replace <kbd>Ctrl+H</kbd></button>
+        </div>
+      </details>
+      <details>
+        <summary>View</summary>
+        <div class="menu">
+          <button type="button" id="commands" data-command="editor.action.quickCommand">Command Palette <kbd>F1</kbd></button>
+          <button type="button" id="toggle-output" aria-controls="output" aria-expanded="true">Hide Output</button>
+        </div>
+      </details>
+      <details id="templates-menu">
+        <summary>Templates</summary>
+        <div class="menu">
+          <button type="button" data-template="32">x86 Function</button>
+          <button type="button" data-template="64">x86-64 Function</button>
+          <hr>
+          <button type="button" id="open-template">Load from URL…</button>
+        </div>
+      </details>
+      <details id="build-menu">
+        <summary>Build</summary>
+        <div class="menu">
+          <button type="button" id="build">Assemble <kbd>Ctrl+Enter</kbd></button>
+          <hr>
+          <fieldset>
+            <legend>Object formats</legend>
+            <div id="formats"></div>
+          </fieldset>
+        </div>
+      </details>
+      <details id="github-menu">
+        <summary>GitHub</summary>
+        <div class="menu">
+          <button type="button" id="github-gaspardpop">Open GaspardPOP</button>
+          <button type="button" id="github-custom">Open repository URL…</button>
+        </div>
+      </details>
+      <details id="pc-menu">
+        <summary>Virtual PC</summary>
+        <div class="menu">
+          <button type="button" id="open-floppy">Floppy explorer</button>
+          <button type="button" id="open-pc">Boot floppy in v86</button>
+          <button type="button" id="download-floppy">Download floppy</button>
+        </div>
+      </details>
+      <details id="download-menu">
+        <summary>Downloads <span id="download-count" hidden></span></summary>
+        <div class="menu">
+          <p id="empty-downloads">No object files yet.</p>
+          <ul id="downloads" aria-label="Generated object files"></ul>
+        </div>
+      </details>
+    </nav>
+  </header>
+  <main class="workbench">
+    <aside class="explorer" aria-labelledby="explorer-title">
+      <div class="explorer-header">
+        <h2 id="explorer-title">Explorer</h2>
+        <button type="button" id="explorer-new-file" aria-label="New local file" title="New local file">+ File</button>
+        <button type="button" id="explorer-new-folder" aria-label="New local folder" title="New local folder">+ Folder</button>
+        <div class="explorer-actions">
+          <button type="button" id="explorer-rename" disabled>Rename</button>
+          <button type="button" id="explorer-remove" disabled>Delete</button>
+        </div>
+      </div>
+      <div class="explorer-tree-panel">
+        <div id="explorer-tree" aria-label="Workspace files"></div>
+      </div>
+    </aside>
+    <div class="editor-area">
+    <div class="filebar">
+      <div class="tabbar" id="files" role="tablist" aria-label="Source files"></div>
+      <button type="button" id="add-file" aria-label="New file" title="New file">+</button>
+    </div>
+    <div id="editor-panel" role="tabpanel"><div id="editor"></div></div>
+    <section class="output" id="output" aria-labelledby="output-title">
+      <div class="panel-title">
+        <h2 id="output-title">Build Output</h2>
+        <button type="button" id="close-output" aria-label="Close Build Output" title="Close Build Output">×</button>
+      </div>
+      <pre id="diagnostics" tabindex="0" aria-label="Build diagnostics">JWasm diagnostics will appear here.</pre>
+    </section>
+    </div>
+  </main>
+  <footer>
+    <button type="button" id="output-shortcut" aria-controls="output" aria-expanded="true">Hide Output</button>
+    <span id="status" role="status">Ready</span>
+    <div class="editor-status"><span id="cursor">Ln 1, Col 1</span><span id="editor-language">MASM</span><span>WebAssembly</span></div>
+    <a href="./License.txt">JWasm license</a>
+  </footer>
+  <dialog id="github-dialog" aria-labelledby="github-title">
+    <div class="pc-heading">
+      <h2 id="github-title">GitHub repository</h2>
+      <button type="button" id="github-close">Close</button>
+    </div>
+    <form id="github-form">
+      <label for="github-url">Public repository URL</label>
+      <input type="url" id="github-url" placeholder="https://github.com/owner/repo" required>
+      <button type="submit" id="github-load" class="primary">Load repository</button>
+    </form>
+    <label for="github-filter">Filter files</label>
+    <input id="github-filter" type="search" placeholder="File name or path" disabled>
+    <p id="github-status" role="status"></p>
+    <ul id="github-files" aria-label="Repository files"></ul>
+    <button type="button" id="github-show-explorer" hidden>Show in Explorer</button>
+  </dialog>
+  <dialog id="floppy-dialog" class="pc-dialog" aria-labelledby="floppy-title">
+    <div class="pc-heading">
+      <h2 id="floppy-title">Floppy explorer</h2>
+      <button type="button" id="close-floppy">Close</button>
+    </div>
+    <div class="pc-toolbar">
+      <button type="button" id="floppy-up" disabled>Parent folder</button>
+      <code id="floppy-path">A:\</code>
+      <button type="button" id="add-com" disabled>Add .COM</button>
+      <input id="com-picker" type="file" accept=".com" hidden>
+    </div>
+    <div class="floppy-files">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th></tr></thead>
+        <tbody id="floppy-entries"></tbody>
+      </table>
+    </div>
+    <p id="floppy-status" role="status"></p>
+  </dialog>
+  <dialog id="pc-dialog" class="pc-dialog" aria-labelledby="pc-title">
+    <div class="pc-heading">
+      <h2 id="pc-title">Virtual PC</h2>
+      <button type="button" id="close-pc">Close</button>
+    </div>
+    <form id="pc-form">
+      <fieldset id="pc-settings">
+        <legend>Hardware</legend>
+        <div class="pc-settings">
+          <label>CPU · max CPUID leaf
+            <select name="cpu">
+              <option value="">v86 default</option>
+              <option value="1">1 · basic features</option>
+              <option value="2">2 · cache descriptors</option>
+            </select>
+          </label>
+          <label>RAM
+            <select name="ram">
+              <option>8</option><option selected>16</option><option>32</option>
+              <option>64</option><option>128</option><option>256</option>
+            </select> MiB
+          </label>
+          <label>Video RAM
+            <select name="vram">
+              <option>2</option><option>4</option><option selected>8</option><option>16</option>
+            </select> MiB
+          </label>
+          <label><input type="checkbox" name="jit" checked> CPU JIT</label>
+          <label><input type="checkbox" name="keyboard" checked> Keyboard</label>
+          <label><input type="checkbox" name="mouse"> PS/2 mouse</label>
+          <label><input type="checkbox" name="speaker"> PC speaker</label>
+          <label><input type="checkbox" name="serial"> Second serial port</label>
+        </div>
+      </fieldset>
+      <div class="pc-toolbar">
+        <button type="submit" id="start-pc">Boot floppy copy</button>
+        <button type="button" id="stop-pc" disabled>Power off</button>
+        <span id="pc-status" role="status"></span>
+      </div>
+    </form>
+    <p id="pc-program" hidden>Run in DOS <code></code></p>
+    <div id="pc-display" hidden>
+      <div id="screen_container" tabindex="0" aria-label="Virtual PC screen"><div></div><canvas style="display: none"></canvas></div>
+    </div>
+  </dialog>
+  <dialog id="file-dialog" aria-labelledby="file-title">
+    <form id="create-file">
+      <h2 id="file-title">New file</h2>
+      <p id="file-location"></p>
+      <label for="file-name">File name</label>
+      <input id="file-name" placeholder="source.asm" required maxlength="100" autofocus>
+      <p id="file-error" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-file">Cancel</button>
+        <button type="submit" id="file-submit" class="primary">Create file</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="template-dialog" aria-labelledby="template-title">
+    <form id="import">
+      <h2 id="template-title">Load ASM template</h2>
+      <label for="url">Raw ASM file URL</label>
+      <input type="url" id="url" placeholder="https://example.com/template.asm" required autofocus>
+      <p id="import-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-import">Cancel</button>
+        <button type="submit" id="load" class="primary">Load Template</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

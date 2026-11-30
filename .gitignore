@@ -1,6 +1,19 @@
-Release/*
-Debug/*
-GccUnixR/*
+# Native builds
+/Release/
+/Debug/
+/GccUnixR/
+/build/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+*.o
+*.obj
+
+# Editor temporary files
 *.swp
 *.un~
 
+# Local web toolchain and package cache
+/.web-emsdk/
+/.web-npm-cache/

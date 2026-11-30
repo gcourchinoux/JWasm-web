@@ -1,0 +1,18 @@
+# Dependencies, caches and build output
+/node_modules/
+/dist/
+/.vite/
+/coverage/
+npm-debug.log*
+
+# Generated WebAssembly and license copies
+/public/wasm/
+/public/License.txt
+/public/Monaco-License.txt
+/public/Monaco-ThirdPartyNotices.txt
+
+# Local environment settings
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
